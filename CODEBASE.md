@@ -16,7 +16,8 @@ Status: implemented. Every path listed here exists and is checked by
 | Test and verification tooling | `tests/`, `scripts/` | No |
 | Deployment workflow | `.github/workflows/` | No, runs on GitHub runners |
 | Reference proof of concept | `/work/tmp/qgen_qr_code_generator.html` | No, read-only reference |
-| Documentation | `BLUEPRINT.md`, `CODEBASE.md`, `README.md`, `docs/memory/` | No |
+| Documentation | `BLUEPRINT.md`, `CODEBASE.md`, `README.md`, `CONTRIBUTING.md`,
+  `docs/memory/` | No |
 
 `src/` contains no test file, no build output, and no third-party code.
 
@@ -30,7 +31,8 @@ Status: implemented. Every path listed here exists and is checked by
 ├── BLUEPRINT.md
 ├── CHANGELOG.md                           version history, Keep a Changelog format
 ├── CODEBASE.md
-├── README.md                              user guide first, then developer and script reference
+├── CONTRIBUTING.md                        setup, test commands, scripts, deploy, contribution order
+├── README.md                              user guide only
 ├── VERSION                                MAJOR.MINOR.PATCH
 ├── .gitignore                             test artifacts, Python env, node_modules
 ├── .github/
@@ -159,6 +161,8 @@ Test runs write generated dumps and PNGs to `tests/artifacts/`, which is ignored
 | Decode verifier | `tests/tools/decoder/decode_png.py`, `tests/helpers/decoder.js` |
 | Dependency guard | `tests/unit/dependency-free.test.js` |
 | Test fixture server | `tests/helpers/static-server.js` |
+| User documentation | `README.md` |
+| Developer documentation | `CONTRIBUTING.md` |
 | Specification tables | `src/js/qr/tables.js` |
 
 ---
@@ -241,7 +245,7 @@ imports a UI module.
   is that `src/index.html` must be served over `http://`. Opening it directly
   from the file system fails module loading in both Firefox and WebKit. Local
   use therefore runs through the fixture server in `tests/helpers/static-server.js`,
-  and `README.md` documents that command.
+  and `CONTRIBUTING.md` documents that command.
 - No bundler means the browser resolves the import graph. Import order is
   declared in `src/js/main.js` instead of a script list in HTML.
 - Tailwind utility classes from the proof of concept are replaced by semantic
@@ -354,14 +358,21 @@ imports a UI module.
   width, so it read as a different kind of control.
 - The desktop column widths are tokens in `src/css/tokens.css`,
   `--settings-column` and `--preview-column`, and `--page-max-width` is their sum
-  plus the grid gap. The grid, the header, the description, and the footer all
-  read those tokens, so they cannot drift to different widths. The description
-  takes that full width and adds `text-wrap: balance`, so its lines end near the
-  same place instead of one short line hanging under a full one. An engine that
-  does not know the property wraps normally, which changes the line breaks and
-  nothing else. Two earlier attempts read wrong: a `65ch` measure left the
-  paragraph ending in the gap between the panes, and a measure matched to the
-  settings column kept the text over one column instead of across the page.
+  plus the grid gap. The grid, the header, and the footer all read those tokens,
+  so they cannot drift to different widths. The description is a plain block
+  inside the header: it sets no width, no margin, and no wrapping hint, so it
+  takes the header's full width and reads left to right across the page. Three
+  earlier arrangements read wrong: a `65ch` measure left the paragraph ending in
+  the gap between the panes, a measure matched to the settings column kept the
+  text over one column instead of across the page, and a paragraph kept as a
+  sibling of the header had to be pushed with a calculated left margin that could
+  drift away from the panes.
+- `README.md` carries what the tool does and how to use it; `CONTRIBUTING.md`
+  carries setup, test commands, the `scripts/` reference, the environment variables
+  the test tooling reads, the deploy steps, and the contribution order. The split is
+  a project rule: a reader who wants to use the page should not meet a build command,
+  and a reader who wants to run the suites should not have to scroll past the privacy
+  notes. `BLUEPRINT.md`, `CODEBASE.md`, and `CHANGELOG.md` keep their own roles.
 
 ---
 
