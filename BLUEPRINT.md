@@ -22,11 +22,14 @@ and dependency choices are recorded in `CODEBASE.md`.
 5. Replace a working proof of concept with a production build: same features,
    cleaner internals, accessible interface, clear errors.
 6. Keep v0.1 stateless. Nothing persists between visits.
+7. Follow one visual language across the author's tools: a white page, tinted
+   cards with no drop shadow, small uppercase panel headings, inline outline
+   icons, and one faint drawing in the corner of each panel.
 
 ### Product identity
 
 - Name: **QGen**.
-- About text: created by Arnulf Heimsbakk. Links: homepage `https://sanntid.org`,
+- Footer text: created by: Arnulf Heimsbakk. Links: blog `https://sanntid.org`,
   source `https://github.com/aheimsbakk/qgen`.
 
 ### Non-goals for v0.1
@@ -37,6 +40,9 @@ and dependency choices are recorded in `CODEBASE.md`.
 - QR Micro, QR Model 1, or splitting content across several symbols.
 - Languages other than English.
 - Batch generation or print layout.
+- A dark theme or a theme switch for the interface itself. The page ships one
+  light theme. The colour controls set the colours of the generated image, not
+  of the page.
 
 ---
 
@@ -48,24 +54,24 @@ Each component belongs to exactly one layer. No component mixes layers.
 
 | Component | Responsibility |
 |---|---|
-| App shell | Page structure, header, two-pane layout, mobile tab bar. |
+| App shell | Page structure, header, and the two-pane layout that stacks on a phone. |
 | Content panel | Renders the dynamic field form for the selected content type. |
-| Style panel | Shape, dot size, colours, eye-colour inheritance. |
+| Style panel | Module shape, module size, foreground, background, and corner colours, and whether the corners reuse the foreground colour. |
 | Overlay panel | Overlay kind, overlay content input, overlay colours, overlay size. |
 | Preview panel | Image surface plus empty, invalid, and error states. |
 | Export bar | Export size control, save action, copy action. Sits under the image inside the preview pane, because export acts on the previewed code. |
-| Menu and About dialog | Header menu, dropdown, modal dialog. |
+| Page header | Product name, page drawing beside it, and the short description under the title. |
+| Site footer | Author line, blog link, and source link, below the whole layout. |
 | Feedback surface | Toast area. |
 | Field error surface | Inline error text bound to each field. |
 | Capacity meter | Payload length for the current form, and the largest payload one code holds at the level in use. |
+| Decoration surface | Faint corner drawing on each panel, card depth, and colour changes on hover and selection. Carries no information: removing it leaves every control, label, and message intact. |
 
 ### 2.2 Input layer
 
 | Component | Responsibility |
 |---|---|
 | Control bindings | Translate control events into state commands. No rules. |
-| Dialog controller | Open/close menu and modal, close on Escape or backdrop click. |
-| View switcher | Mobile settings/preview tab selection. |
 
 ### 2.3 Business logic layer
 
@@ -174,9 +180,6 @@ app_state
     pixel_size           integer 256 .. 2048                default 1024
     last_valid_payload   string | null                      default null
   ui
-    mobile_view          enum: settings | preview           default settings
-    menu_open            boolean                            default false
-    about_open           boolean                            default false
     preview_status       enum: ready | empty | invalid | error
 ```
 
@@ -333,28 +336,116 @@ stage and reports it.
 ## 10. Accessibility Contract
 
 - Every control reachable and operable by keyboard.
-- Escape closes the menu and the About dialog.
-- Focus is trapped inside an open modal and returned to its trigger on close.
 - Visible focus indicator on every interactive control.
-- Every field has a label. Error text is programmatically linked to its field.
+- Every control carries a name. Where a group heading already names the one
+  control under it, the visible label is left out and the heading's words become
+  the control's accessible name. Error text is programmatically linked to its
+  field.
 - Toast messages are announced to assistive technology.
-- Menu and dialog expose open and closed state to assistive technology.
-- Touch targets at least 44 by 44 pixels.
+- Heading order: one page heading, then one heading for each panel, then one
+  heading for each group inside the settings panel.
+- Icons and panel drawings are decorative: hidden from assistive technology,
+  never the only carrier of a meaning, and the page reads complete with all of
+  them removed.
+- Touch targets at least 44 by 44 pixels, and text inputs at least 48 pixels
+  tall.
 - Respect the user's reduced-motion preference and skip animations.
-- Text contrast stays readable at the default colours.
+- Body text keeps at least 7:1 contrast against the surface it sits on.
+- A forced-colours request keeps text, borders, and the focus ring, and drops
+  the decorative paint.
 
 ---
 
-## 11. Responsive Contract
+## 11. Visual design
+
+One light theme, following the visual language used across the author's other
+tools. A white page, tinted panel cards, and two earth colours: dark green for
+the active choice and the main action, brown for drawings and headings. Token
+values are the single source of truth, held in one place, and no rule elsewhere
+repeats a colour value.
+
+| Token role | Value | Use |
+|---|---|---|
+| Page background | #FFFFFF | Whole page, control wells |
+| Panel surface | #F6F4EE | Cards |
+| Hover surface | #EDE8DE | Hovered control |
+| Border | #D6CDBB | Card and control outlines |
+| Strong border | #9C8C72 | Hovered control outline (3.0:1 on the panel surface) |
+| Primary text | #1B211A | Labels and body text (16.4:1 on the page, 14.9:1 on a panel) |
+| Secondary text | #45523E | Units, hints, capacity line, symbol note (7.6:1 on a panel) |
+| Accent green | #2C5A38 | Filled button, links, icons (8.0:1 on the page) |
+| Accent green, pressed | #22472B | Hover and active state of a filled control |
+| Green wash | #E5EEE2 | Background of a success toast |
+| Accent brown | #6B4828 | Panel and group heading drawings (7.4:1 on a panel) |
+| Error | #98231A | Error text and outlines (8.1:1 on the page, 7.1:1 on the wash) |
+| Error wash | #FBEDEA | Background of an invalid field and of the preview error state |
+| Panel highlight | #FCFBF7 | 1 pixel inner top highlight on a card |
+| Focus ring | #1B211A | 3 pixel outline with a 2 pixel offset |
+
+Rules:
+
+1. System font stack. No font file, stylesheet, or script from another origin.
+   The page icon is the same drawing as the header drawing, carried inline in
+   the page head: no extra file and no extra request.
+2. Text sizes hang off one root of 18 pixels, so a step in the ramp is a step
+   and not a nudge: page heading 1.5rem, panel heading 1.25rem, group heading and
+   every control name 1rem, a mark beside a name 0.94rem. Each heading level is at
+   least 15 percent larger than the level below it. Notes carry their role by
+   colour, not by shrinking. Digits in the capacity line and the symbol note use
+   fixed-width figures, so the text does not shift while it updates.
+3. Every icon is an inline outline drawing: two-pixel stroke, rounded ends, no
+   fill, coloured by the text beside it. Icons sit in front of field labels and
+   in front of panel and group headings, and the drawing beside a heading is sized
+   with that heading level, so the step reads in the drawing as well as in the
+   letters. They are decorative only. A control whose name would repeat its group
+   heading is drawn without a label and without an icon of its own, so the
+   heading's drawing stands for the group.
+4. The error icon keeps the error colour, so it matches its own message. It is
+   the one icon whose colour marks a state, and that state is also written in
+   text.
+5. Cards use a 1 pixel border and no outer drop shadow, which keeps card edges
+   legible for low-vision readers. Depth comes from a 1 pixel inner top
+   highlight on a card and inner shading inside a control well.
+6. Each panel carries one oversized faint corner drawing of that panel's
+   subject, anchored bottom-right, cropped by the panel edge, and drawn at 12
+   percent opacity or less. Text over the darkest drawing pixel still keeps 7:1.
+   Drawings are inline image references, so they add no files and no requests.
+7. Both accents clear 7:1 against both surfaces, so either may carry text at
+   any size. Colour never carries a state on its own: a state also changes text.
+8. Motion is limited to colour changes of 140 milliseconds or less on hover,
+   focus, and selection. Nothing animates position or size. A reduced-motion
+   preference removes it.
+9. A forced-colours request removes the corner drawings, the inner highlight,
+   and the inner shading, leaving text, borders, and focus rings.
+10. Colour values may be retuned later without touching structure.
+11. A control name says what the control sets, not how it is set: "Foreground"
+    beside a colour well, "Corners" beside another, "Export size" as a group
+    heading over a size choice. Names hold one line in the settings column.
+
+## 12. Responsive Contract
 
 - At or above 768 pixels: settings pane and preview pane side by side.
-- Below 768 pixels: one pane at a time, switched by a tab bar with Settings and
+- Below 768 pixels: the two panes stack in reading order, settings first and the
+  preview with its export controls below. Nothing is hidden, so the page carries no
+  pane switcher at any width.
   Preview & Export.
 - Layout stays usable at small phone widths and at large desktop widths.
+- The header spans the full width above the panes at every width, and the footer
+  sits below the whole layout at every width.
+- The header block, the panes, and the footer share one max width, so their left
+  and right edges fall on the same lines at every viewport.
+- The page heading and the page drawing share one row inside the header block.
+  The description is a block under that row and takes the header's own width, so
+  it runs left to right across the page at every viewport instead of holding to a
+  measured column.
+- Footer links stack below 768 pixels and share one row from there. Each link is
+  a block at least 44 pixels tall, so it clears the touch target floor.
+- The page reflows without horizontal scrolling at 320, 390, 768, and 1440
+  pixels.
 
 ---
 
-## 12. External Interfaces
+## 13. External Interfaces
 
 - Runtime services: none. The app makes no network request.
 - Authentication: none.
@@ -366,12 +457,12 @@ stage and reports it.
 
 ---
 
-## 13. Verification Architecture
+## 14. Verification Architecture
 
 Test tooling lives outside the delivered app and is never shipped to users.
 Concrete tools are recorded in `CODEBASE.md`.
 
-### 13.1 Requirements
+### 14.1 Requirements
 
 1. **Symbol correctness.** Encoder output is compared with published reference
    vectors and with expected module grids for known payloads.
@@ -388,15 +479,32 @@ Concrete tools are recorded in `CODEBASE.md`.
    page shows a valid, decodable code with no user action.
 7. **Error boundaries.** Missing required fields, out-of-range coordinates, and
    oversized payloads each produce the specified message and preview state.
-8. **Interaction coverage.** Menu, About dialog, modal close by Escape and by
-   backdrop click, mobile tab switching, export size clamping, save, and copy.
-9. **Zero dependency proof.** A test run records every network request the page
-   makes. Any request to an outside host fails the suite.
-10. **Browser matrix.** Firefox desktop, Firefox at a phone viewport size,
+8. **Interaction coverage.** Export size clamping, save, and copy.
+   and copy.
+9. **Page identity.** The header block shows the page heading with its drawing in
+   one row and the description as a block under it, and the footer carries the author
+   line plus a working blog link and source link.
+   and the footer carries the author line plus a working blog link and source
+   link.
+10. **Decoration carries no information.** With the decoration sheet withheld,
+    every heading, label, control, and message stays present, visible, and
+    reachable.
+11. **Icon registry consistency.** Every content type and every field key names
+    a drawing the page provides, and every drawing the page provides is used.
+12. **Zero dependency proof.** A test run records every network request the page
+    makes. Any request to an outside host fails the suite.
+13. **Browser matrix.** Firefox desktop, Firefox at a phone viewport size,
     WebKit desktop, WebKit at a phone viewport size. Chromium is not part of the
     required matrix.
+14. **Control names.** Every control carries a name, either a visible label or
+    the accessible name taken from the heading above it. A control with neither
+    fails the suite.
+15. **Heading hierarchy.** The page heading, the panel headings, and the group
+    headings each measure larger than the level below, checked in the browser.
+16. **Stacked panes.** Below 768 pixels both panes stay visible, the preview pane
+    sits below the settings pane, and no pane switcher exists on the page.
 
-### 13.2 Isolation rules
+### 14.2 Isolation rules
 
 - Test dependencies stay in their own isolated environment.
 - The app folder contains no test-only file.
@@ -405,7 +513,7 @@ Concrete tools are recorded in `CODEBASE.md`.
 
 ---
 
-## 14. Traceability
+## 15. Traceability
 
 | Capability | Owning component |
 |---|---|
@@ -417,6 +525,8 @@ Concrete tools are recorded in `CODEBASE.md`.
 | Always valid defaults | Schema registry defaults + state store |
 | Clear errors | Error boundaries + feedback surface |
 | Capacity limit shown | Render pipeline + capacity meter |
-| Mobile and desktop layout | App shell + view switcher |
-| Accessibility | Presentation layer + dialog controller |
+| Mobile and desktop layout | App shell |
+| Page name, description, and links | Page header + site footer |
+| Colour, icons, and panel drawings | Presentation layer + decoration surface |
+| Accessibility | Presentation layer |
 | Encoder correctness | QR symbol engine + verification tooling |

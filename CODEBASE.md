@@ -45,11 +45,12 @@ Status: implemented. Every path listed here exists and is checked by
 ├── src/                                   delivered application
 │   ├── index.html                         landing page, single page of the app
 │   ├── css/
-│   │   ├── tokens.css                     colour and spacing custom properties
+│   │   ├── tokens.css                     colour, space, radius, type, and column tokens
 │   │   ├── base.css                       reset, typography, focus styles
-│   │   ├── layout.css                     shell, panes, tab bar, breakpoints, export block
-│   │   ├── components.css                 cards, fields, buttons, menu, modal, toast
-│   │   └── states.css                     preview empty, invalid, error states
+│   │   ├── layout.css                     header, description, stacked panes, breakpoint, footer
+│   │   ├── components.css                 icon drawings, fields, colour wells, buttons
+│   │   ├── states.css                     preview empty, invalid, error states, print view
+│   │   └── decor.css                      panel drawings, inner depth, hover colour, forced colours
 │   └── js/
 │       ├── main.js                        application bootstrap and wiring
 │       ├── core/
@@ -75,12 +76,11 @@ Status: implemented. Every path listed here exists and is checked by
 │       │   └── overlay.js                 backing plate, emoji, image compositing
 │       └── ui/
 │           ├── dom-refs.js                element lookup registry
+│           ├── icons.js                   field key to drawing id, inline drawing builder
 │           ├── bindings.js                control events to state commands
-│           ├── form-renderer.js           dynamic field form build
+│           ├── form-renderer.js           dynamic field form build, label drawings, errors
 │           ├── panel-sync.js              control visibility from state
 │           ├── preview-states.js          ready, empty, invalid, error switching
-│           ├── dialogs.js                 menu, About modal, Escape, focus return
-│           ├── tabs.js                    mobile settings and preview switching
 │           └── toasts.js                  transient feedback messages
 └── tests/                                 verification tooling, never shipped
     ├── package.json                       node:test plus pinned Playwright library
@@ -98,12 +98,13 @@ Status: implemented. Every path listed here exists and is checked by
     │   ├── state-store.test.js            clamping, rejection, notification
     │   ├── render-pipeline.test.js        debounce, sequence guard, export payload
     │   ├── export-service.test.js         clipboard fallback and failure wording
+    │   ├── icons.test.js                  drawing catalogue checked against the page sprite
     │   └── dependency-free.test.js        static proof that src/ loads nothing external
     ├── e2e/
     │   ├── browser.test.js                scenario suite over the browser matrix
     │   ├── decode-round-trip.test.js      rendered PNGs decoded by the independent tool
-    │   ├── dialogs.test.js                menu and About dialog close by outside click
-    │   └── responsive.test.js             pane switch checked at 767 px and 768 px
+    │   ├── identity.test.js               header, footer, drawings, and the withheld decoration sheet
+    │   └── responsive.test.js             stacked panes below 768 px, no switcher, no sideways scroll
     └── tools/
         └── decoder/
             ├── pyproject.toml             pinned decoder tool dependencies
@@ -120,20 +121,21 @@ Test runs write generated dumps and PNGs to `tests/artifacts/`, which is ignored
 
 | Blueprint component | Physical path |
 |---|---|
-| App shell, header, panes, tab bar | `src/index.html`, `src/css/layout.css` |
+| App shell, header, description, stacked panes, footer | `src/index.html`, `src/css/layout.css` |
+| Page header | `src/index.html`, `src/css/layout.css` |
+| Site footer | `src/index.html`, `src/css/layout.css` |
 | Content panel | `src/js/ui/form-renderer.js`, `src/css/components.css` |
 | Style panel | `src/index.html`, `src/js/ui/panel-sync.js` |
 | Overlay panel | `src/index.html`, `src/js/ui/panel-sync.js` |
 | Preview panel and states | `src/index.html`, `src/js/ui/preview-states.js`, `src/css/states.css` |
-| Export bar | `src/index.html`, `src/css/layout.css`, `src/js/core/export-service.js` |
-| Menu and About dialog | `src/js/ui/dialogs.js` |
-| Feedback surface | `src/js/ui/toasts.js` |
-| Field error surface | `src/js/ui/form-renderer.js`, `src/css/states.css` |
+| Export bar | `src/index.html`, `src/css/layout.css`, `src/css/components.css`, `src/js/core/export-service.js` |
+| Drawings and drawings map | `src/index.html` (sprite), `src/js/ui/icons.js`, `src/css/components.css` |
+| Feedback surface | `src/js/ui/toasts.js`, `src/css/states.css` |
+| Field error surface | `src/js/ui/form-renderer.js`, `src/css/components.css` |
 | Capacity meter | `src/index.html`, `src/js/ui/form-renderer.js`, `src/css/components.css` |
+| Decoration surface | `src/css/decor.css` |
 | Control bindings | `src/js/ui/bindings.js` |
-| Dialog controller | `src/js/ui/dialogs.js` |
-| View switcher | `src/js/ui/tabs.js` |
-| Responsive pane switch at 768 px | `src/css/layout.css`, `src/css/states.css` |
+| Responsive stacking at 768 px | `src/css/layout.css` |
 | State store | `src/js/core/state-store.js` |
 | Validation and clamp rules | `src/js/core/state-rules.js` |
 | Schema registry | `src/js/core/schema-registry.js` |
@@ -172,7 +174,7 @@ Test runs write generated dumps and PNGs to `tests/artifacts/`, which is ignored
 | Markup | HTML5, no template engine |
 | Runtime dependencies | None. No package manager, no CDN, no bundler |
 | Naming convention | `kebab-case` for files and directories |
-| Responsive breakpoint | 768 px. One pane below it, both panes at and above it |
+| Responsive breakpoint | 768 px. Panes stack below it and stand side by side at and above it |
 | Identifier convention | `camelCase` variables and functions, `PascalCase` classes |
 | Test runner | Node built-in `node:test`, run from `tests/` |
 | Browser driver | Playwright library, pinned `1.63.0` |
@@ -183,6 +185,9 @@ Test runs write generated dumps and PNGs to `tests/artifacts/`, which is ignored
 | Matrix narrowing | `QGEN_MATRIX=webkit-mobile` limits a run to named entries |
 | Decoder toolchain | Python managed by `uv`, pinned `opencv-python-headless==4.11.0.86`, `numpy` supplied by OpenCV |
 | Fixture server | Node built-in `http` module, no dependency |
+| Interface theme | One light theme. No dark mode, no theme switch, no `prefers-color-scheme` branch |
+| Palette | Woods palette from BLUEPRINT.md section 11: white page, tinted panels, dark green action colour, brown drawing colour |
+| Drawings | Inline SVG sprite in `src/index.html`, referenced by `use`. No icon font, no image file, no request |
 | Version control | Conventional Commits, `docs(sync):` for documentation |
 | CI/CD | GitHub Pages deploy only: `.github/workflows/deploy-pages.yml`. No test or build workflows |
 
@@ -278,11 +283,85 @@ imports a UI module.
   OpenCV headless ships its own wheels and needs no host package.
 - The fixture server uses Node's built-in `http` module so the test harness does
   not gain an extra dependency just to serve files.
-- The 768 px breakpoint is written as a literal in `src/css/layout.css` and
-  repeated in `src/css/states.css`. Plain CSS media queries cannot read a custom
-  property, and a shared value would need a build step, which the delivery rules
-  forbid. `tests/e2e/responsive.test.js` checks both sides of the boundary so the
-  copies cannot drift apart unnoticed.
+- The 768 px breakpoint appears once, in `src/css/layout.css`. It used to be
+  repeated in `src/css/states.css`, because plain CSS media queries cannot read a
+  custom property. With the pane switcher removed, no state rule needs the value,
+  so the copies and their drift risk are gone. `tests/e2e/responsive.test.js`
+  still checks both sides of the boundary.
+- Below the breakpoint the two panes stack in reading order and both stay
+  visible, so the page carries no pane switcher at any width. The old switcher
+  module, its two buttons, its interface state key, and its styles are deleted:
+  one column of content is reachable by scrolling, and a control that hides half
+  the page was the only way for the export controls to go missing.
+- The header is one block that carries the page heading, the page drawing, and
+  the description, with the same max width as the panes and the footer. The
+  description is a plain block inside it, which is how the author's other pages
+  read. An earlier version kept the paragraph as a sibling of the header and gave
+  it a measured left margin, and the paragraph never lined up with the page.
+- Type sizes hang off an 18 px root set on `html` in `src/css/base.css`, with the
+  rem values in `tokens.css`. A root size, not a body size, is what anchors the
+  ramp, so a page heading at 1.5rem, a panel heading at 1.25rem, and a group
+  heading at 1rem differ by a visible step. Notes carry their role by colour
+  rather than by shrinking, which is how the author's other pages read.
+- The preview panel has no height cap and no inner scrollbar. A capped sticky
+  panel scrolled its own content and hid the export controls behind the scroll.
+  The drawn code is sized `min(100%, 512px, max(200px, calc(100vh - 450px)))` in
+  `src/css/states.css` instead, so the panel's heading, code, symbol note, and
+  export controls fit the window. A short window draws a smaller code.
+- The interface follows one light woods theme. A dark variant was rejected for
+  the author's tools, so no `prefers-color-scheme` branch exists: a dark surface
+  would flip the contrast figures recorded in BLUEPRINT.md section 11.
+- Every drawing is declared once as a `<symbol>` in the sprite at the top of
+  `src/index.html` and pulled in with a same-document `use` reference. Duplicating
+  the path data in the fixed markup and in the dynamic form would break the
+  single-source rule, and building drawings with `innerHTML` from a JavaScript
+  string would put markup behind a parser call. The sprite is sized to zero and
+  clipped rather than `hidden`, because a `display: none` root can stop the
+  reference from painting.
+- Each referencing `svg` carries the same `0 0 24 24` view box as the symbols.
+  Without it Firefox and WebKit scale the referenced drawing to its own size, so
+  the header drawing overflowed its 40 px element and was cropped.
+- `src/js/ui/icons.js` is the presentation-side catalogue: it maps the field keys
+  the schema registry declares to drawing ids. The registry stays free of
+  presentation, and `tests/unit/icons.test.js` compares the catalogue with the
+  ids declared in the sprite, in both directions.
+- Panel drawings, card depth, and hover colour live in `src/css/decor.css`,
+  loaded last, following the same split as the author's other tools. Nothing in
+  that file carries information, and `tests/e2e/identity.test.js` aborts the
+  request for it and checks that the page is still complete.
+- Cards carry no outer drop shadow. Depth comes from a one-pixel inner top
+  highlight and inner shading inside control wells, both tokenised in
+  `src/css/tokens.css`, so a forced-colours request can drop the paint without
+  touching structure.
+- A text input has a preferred width of 20 characters, which pushed the single
+  column past a 320 px phone once the panes became grid items. `.layout > .panel`
+  therefore sets `min-width: 0`, which lets the pane take the available width and
+  the input shrink with it.
+- A switch is drawn 26 px across inside a 44 px row that the label fills. The
+  earlier 44 px control read as a button, and shrinking the row instead would
+  break the touch target floor.
+- Four controls sit directly under a group heading that already names them: the
+  content type choice, the shape choice, the centre image kind, and the export
+  size. Their visible label is left out and the words move to the control's
+  `aria-label`, so a screen reader still names the control while the page stops
+  printing the same phrase twice. `tests/e2e/identity.test.js` checks both
+  halves: the four accessible names, and that no control is left with neither a
+  visible label nor an accessible name.
+- The colour wells sit in one grid with equal columns,
+  `repeat(auto-fit, minmax(140px, 1fr))`. As a flex row with a 140 px basis, the
+  third well — the corner colour, which appears when the corners stop reusing the
+  foreground colour — was pushed to a second row and stretched across the whole
+  width, so it read as a different kind of control.
+- The desktop column widths are tokens in `src/css/tokens.css`,
+  `--settings-column` and `--preview-column`, and `--page-max-width` is their sum
+  plus the grid gap. The grid, the header, the description, and the footer all
+  read those tokens, so they cannot drift to different widths. The description
+  takes that full width and adds `text-wrap: balance`, so its lines end near the
+  same place instead of one short line hanging under a full one. An engine that
+  does not know the property wraps normally, which changes the line breaks and
+  nothing else. Two earlier attempts read wrong: a `65ch` measure left the
+  paragraph ending in the gap between the panes, and a measure matched to the
+  settings column kept the text over one column instead of across the page.
 
 ---
 
@@ -299,10 +378,14 @@ imports a UI module.
 | Error boundaries | `tests/e2e/browser.test.js`, `tests/unit/qr-encoder.test.js`, `tests/unit/state-store.test.js` |
 | Capacity limit shown | `tests/unit/render-pipeline.test.js`, `tests/e2e/browser.test.js` |
 | One render attempt at a time | `tests/unit/render-pipeline.test.js` |
-| Interaction coverage | `tests/e2e/browser.test.js`, `tests/e2e/dialogs.test.js`, `tests/unit/export-service.test.js` |
+| Interaction coverage | `tests/e2e/browser.test.js`, `tests/unit/export-service.test.js` |
+| Page identity: heading, description, and footer links | `tests/e2e/identity.test.js` |
+| Control names, visible label or accessible name | `tests/e2e/identity.test.js` |
+| Decoration carries no information | `tests/e2e/identity.test.js` |
+| Drawing registry consistency | `tests/unit/icons.test.js` |
 | Zero dependency proof | `tests/unit/dependency-free.test.js` |
 | Browser and viewport matrix | `tests/helpers/browser-matrix.js` |
-| Responsive pane switch at 768 px | `tests/e2e/responsive.test.js` |
+| Stacked panes below 768 px, no pane switcher, full-width intro band, no sideways scroll at 320 px | `tests/e2e/responsive.test.js` |
 
 ---
 
@@ -315,10 +398,13 @@ tmp
 node_modules/
 test-results/
 playwright-report/
+.playwright-cli/
 tests/artifacts/
 .venv/
 __pycache__/
 *.pyc
 .env
 .qa-error.log
+todo.txt
+done.txt
 ```
