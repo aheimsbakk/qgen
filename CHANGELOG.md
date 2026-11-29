@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.7.0] - 2026-11-29
+
+- **why:** The page carried a menu, an About dialog, and styling of its own. It
+  now follows the visual language used across the author's other tools: woods
+  colours, a header with a description, a footer with the credits, and a phone
+  layout that hides nothing.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** qgen, design, palette, icons, typography, responsive
+
+### Added
+
+- `src/css/tokens.css`: woods palette (white page, tinted panels, dark green
+  action colour, brown drawings), column widths, and an 18 px type ramp — page
+  heading 1.5rem, panel heading 1.25rem, group heading 1rem.
+- `src/js/ui/icons.js`: field key to drawing id, plus the inline drawing builder
+  the dynamic form needs.
+- `src/css/decor.css`: faint panel corner drawings, inner depth, hover colour,
+  and a forced-colours fallback.
+- `src/index.html`: an SVG symbol sprite with 31 outline drawings, a header block
+  holding the title, drawing, and description, and a footer naming the author,
+  blog, and source.
+- `tests/unit/icons.test.js` and `tests/e2e/identity.test.js`: sprite and
+  catalogue drift, page identity, control names, heading steps, stacked panes.
+
+### Changed
+
+- `src/index.html`: control names shortened to `Foreground`, `Background`,
+  `Corners`, `Reuse foreground for corners`, and `Export size`; four controls
+  named by the heading above them now carry `aria-label` instead of a label.
+- `src/css/layout.css`: the two panes stack below 768 px, settings first; the
+  footer reads `Created by: Arnulf Heimsbakk` and keeps link labels on one line.
+- `src/css/states.css`: the drawn code takes `min(100%, 512px, max(200px,
+  calc(100vh - 450px)))`, so the preview panel no longer scrolls its own content
+  and hides the export controls.
+- `tests/e2e/responsive.test.js`: measures 320, 390, 767, 768, and 1440 px for
+  stacking, a missing pane switcher, and sideways scroll.
+
+### Fixed
+
+- `src/index.html`, `src/js/ui/icons.js`: every drawing reference now carries the
+  symbol view box, so the 40 px header drawing is no longer cropped in Firefox
+  and WebKit.
+- `src/css/layout.css`, `src/css/components.css`: the page no longer scrolls 4 px
+  sideways at 320 px, and a switch is drawn 26 px inside a 44 px row.
+
+### Removed
+
+- `src/js/ui/dialogs.js`, `tests/e2e/dialogs.test.js`, the menu button, and the
+  About dialog: the credits moved to the footer.
+- `src/js/ui/tabs.js`, the tab strip, and the `mobile_view` state key: a phone
+  shows both panes stacked, so nothing needs switching.
+
 ## [0.6.3] - 2026-10-08
 
 - **why:** The About credit ran onto one line, because HTML collapses the
