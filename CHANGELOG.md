@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.7.2] - 2026-11-29
+
+- **why:** `README.md` carried both the user guide and the developer reference,
+  so a reader who wanted to make a code met test commands and script notes. The
+  new documentation rule in `.opencode/RULES.md` splits the two.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** documentation, readme, contributing, rules
+
+### Added
+
+- `CONTRIBUTING.md`: repository layout, the fixture server command, unit and
+  browser test commands, the decode round-trip tool, the three scripts with
+  their arguments and exit codes, the environment variables the test tooling
+  reads, the GitHub Pages deploy steps, and the order a change works through.
+
+### Changed
+
+- `README.md`: keeps what the tool does, how to use it, how it behaves, and the
+  privacy notes, and points at `CONTRIBUTING.md` for everything else. It is 56
+  lines instead of 206. The developer text was moved, not rewritten.
+- `CODEBASE.md`: the tree, delivery boundary, component mapping, and language
+  rationale now name `CONTRIBUTING.md`.
+
+### Fixed
+
+- `CODEBASE.md`: the rationale described `text-wrap: balance` on the page
+  description. That property is not in `src/css/layout.css`; the description is a
+  plain block inside the header with no width, margin, or wrapping hint.
+
 ## [0.7.1] - 2026-11-29
 
 - **why:** The agent definitions used the old OpenCode config keys, and the
