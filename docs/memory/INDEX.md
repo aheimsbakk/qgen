@@ -21,3 +21,4 @@
 | Type ramp hangs off an 18 px root so headings step visibly | decision | medium | typography, css, tokens, headings, accessibility | | archive/2026-11-29-type-ramp-on-an-18px-root.md |
 | Phone widths stack both panes and the pane switcher is gone | decision | high | responsive, layout, tabs, state, accessibility | | archive/2026-11-29-phone-panes-stack-no-switcher.md |
 | One header block carries the heading, drawing, and description | decision | medium | layout, css, tokens, header, typography | | archive/2026-11-29-column-tokens-and-intro-measure.md |
+| OpenCode config keys and the agent permissions list | decision | medium | opencode-config, agents, permissions, rules, documentation | | archive/2026-11-29-opencode-agent-config-shape.md |
