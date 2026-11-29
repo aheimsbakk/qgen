@@ -1,4 +1,50 @@
-/* Controls: fields, buttons, tabs, menu, dialog, toasts, preview canvas. */
+/* Controls: icon drawings, fields, the capacity line, and buttons.
+   Colours come only from the tokens in tokens.css. Depth and hover colour
+   changes live in decor.css. */
+
+/* Base size and stroke for the inline outline drawings. Every drawing is
+   declared in the page sprite without presentation attributes, so these
+   inherited properties reach the referenced shape through the use element. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+}
+
+/* The sprite holds the drawings only. It is taken out of the layout rather than
+   hidden, because a hidden root can stop same-document references from painting
+   in some engines. */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.heading-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.error-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-danger);
+}
 
 .field {
   display: flex;
@@ -12,34 +58,49 @@
   flex-direction: column;
 }
 
+/* The colour wells sit in equal columns, so the third well that appears when
+   the corners stop reusing the foreground colour is the same width as the other
+   two instead of stretching across the empty half of the row. */
 .field-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--space-4);
 }
 
 .field-row > .field {
-  flex: 1 1 140px;
+  min-width: 0;
+}
+
+/* A switch beside a colour well lines up with the well, not with the well's
+   label, so the two controls in the row sit on one line. */
+.field-row .field-check {
+  align-self: end;
 }
 
 .field label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 600;
 }
 
 .field-required {
   color: var(--color-danger);
   font-weight: 500;
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-mark);
 }
 
+/* Text entry controls are 48 px tall, four pixels above the touch floor, so the
+   tappable area of a labelled field is easy to hit on a phone. */
 .field-control {
-  min-height: var(--touch-target);
+  min-height: var(--input-height);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-medium);
-  background: var(--color-surface);
+  background: var(--color-page);
   color: var(--color-text);
   font: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 .field-control-textarea {
@@ -48,19 +109,35 @@
 
 .field-control-color {
   padding: var(--space-1);
-  min-height: var(--touch-target);
+  min-height: var(--control-height);
   width: 100%;
 }
 
+/* A native switch is drawn 26 px across, but the row it sits in is 44 px tall
+   and the whole label is clickable, so the touch target stays above the floor
+   without an oversized box that reads as a button. */
 .field-checkbox {
-  width: var(--touch-target);
-  height: var(--touch-target);
+  flex: none;
+  width: 26px;
+  height: 26px;
   accent-color: var(--color-accent);
 }
 
+.field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+}
+
+/* The error message carries its own drawing, so an invalid field is marked by
+   shape, text, border, and colour at once. */
 .field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-danger);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-body);
 }
 
 /* Capacity line under the field form. Reads as a note until the payload
@@ -68,7 +145,7 @@
 .payload-meter {
   margin-top: var(--space-2);
   color: var(--color-text-muted);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-body);
 }
 
 .payload-meter.is-over {
@@ -83,27 +160,17 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .button-primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #ffffff;
-}
-
-.button-primary:hover {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
+  color: var(--color-page);
 }
 
 .button-quiet {
-  background: var(--color-surface);
+  background: var(--color-page);
   color: var(--color-text);
-}
-
-.button-quiet:hover {
-  background: var(--color-surface-alt);
 }
 
 .button-row {
@@ -112,91 +179,3 @@
   gap: var(--space-2);
 }
 
-/* Tabs read as buttons rather than folder tabs: full border on all four
-   sides and the same radius as the other controls. */
-.tab {
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.tab:hover {
-  background: var(--color-surface-alt);
-}
-
-.menu-dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
-  z-index: 15;
-  min-width: 180px;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-dialog);
-}
-
-.menu-item {
-  display: block;
-  width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-3);
-  border: none;
-  border-radius: var(--radius-small);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-item:hover {
-  background: var(--color-surface-alt);
-}
-
-.preview-canvas {
-  display: flex;
-  justify-content: center;
-}
-
-#qrCanvas {
-  width: min(100%, 512px);
-  height: auto;
-  border-radius: var(--radius-medium);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.preview-info {
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.toast-region {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-4);
-  transform: translateX(-50%);
-  z-index: 18;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: min(92vw, 420px);
-}
-
-.toast {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-medium);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-dialog);
-}

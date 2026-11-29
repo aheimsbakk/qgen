@@ -5,6 +5,7 @@ tmp
 node_modules/
 test-results/
 playwright-report/
+.playwright-cli/
 tests/artifacts/
 
 # Python environments and caches
@@ -16,3 +17,5 @@ __pycache__/
 # Local environment and scratch files
 .env
 .qa-error.log
+todo.txt
+done.txt

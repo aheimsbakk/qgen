@@ -1,36 +1,59 @@
-/* Page frame: header, tab strip, and the two-panel layout. */
+/* Page frame: header, description, the two-panel layout, panel and group
+   headings, and the footer. The 768 px breakpoint from BLUEPRINT.md section 12
+   is written once here: since the pane switcher went away, no other sheet needs
+   the value. */
 
+body {
+  padding: var(--space-4);
+}
+
+/* The header is one block with the same max width as the panes and the footer,
+   so the title, the brand drawing, and the description all start and stop on the
+   same lines as the page below them. The title and drawing share a baseline row,
+   and the description is a plain block under that row: it takes the header's
+   width without any measured margin, which is how the author's other pages do it. */
 .app-header {
+  max-width: var(--page-max-width);
+  margin: 0 auto var(--space-5);
+}
+
+.header-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .app-name {
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-title);
   font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.header-actions {
-  position: relative;
+.brand-icon {
+  flex: none;
+  color: var(--color-accent);
 }
 
-/* The strip adds no bottom padding: the layout's own 16 px top padding is the
-   gap below the tabs, so the space above and below them stays equal. */
-.tab-strip {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-4) 0;
+.app-description {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
 }
 
 .layout {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-4);
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: var(--space-4) 0;
+}
+
+/* A text input carries a preferred width of 20 characters, which would push the
+   single column wider than a 320 px phone. Releasing the automatic minimum lets
+   the pane take the available width and the input shrink with it. */
+.layout > .panel {
+  min-width: 0;
 }
 
 .panel {
@@ -38,18 +61,51 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-large);
-  box-shadow: var(--shadow-panel);
 }
 
+/* Panel headings read as small tracked caps with a drawing beside them, so the
+   eye finds the box boundary before it reads the fields inside it. */
 .panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-panel);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
 }
 
 .section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-5);
   margin-bottom: var(--space-3);
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-group);
+  font-weight: 700;
+  text-transform: uppercase;
+  /* Slightly wider tracking than a panel heading, which keeps the smaller
+     capitals legible and marks the group as the lower level. */
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.panel-title .heading-icon,
+.section-title .heading-icon {
+  color: var(--color-drawing);
+}
+
+/* Each heading level carries its own drawing size, so the size step reads in the
+   drawing as well as in the letters. */
+.panel-title .heading-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.section-title .heading-icon {
+  width: 18px;
+  height: 18px;
 }
 
 /* Export belongs to the previewed image, so it sits below the preview. The
@@ -63,36 +119,98 @@
   margin-top: 0;
 }
 
-/* Below 768 px only one panel shows, chosen by the tab strip. The breakpoint
-   value is fixed by BLUEPRINT.md section 11 and repeated in states.css,
-   because plain CSS media queries cannot read a custom property. */
-@media (max-width: 767px) {
-  .layout[data-view="settings"] .panel-preview {
-    display: none;
-  }
-
-  .layout[data-view="preview"] .panel-settings {
-    display: none;
-  }
+/* The size choice is the last field in the pane, so the space under it would
+   only be empty panel. The buttons below need not sit a full field gap away. */
+.export-block .field {
+  margin-bottom: var(--space-2);
 }
 
-/* At 768 px and above both panels show and the tab strip is hidden. */
+/* Footer links stay primary text colour with an underline, so colour never
+   carries the link alone, and each link is a block at least 44 px tall to clear
+   the touch target floor. */
+.site-footer {
+  max-width: var(--page-max-width);
+  margin: var(--space-4) auto 0;
+  color: var(--color-text-muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* The label text sits outside the anchor so only the address itself is
+   clickable, while the anchor still clears the 44 px touch floor. The long
+   repository address may break anywhere, so 320 px stays free of horizontal
+   scrolling. */
+.footer-link-group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The words in front of an address stay on one line, so a narrow phone breaks
+   the address rather than the label. */
+.footer-link-label {
+  flex: none;
+  white-space: nowrap;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  min-width: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Below 768 px the two panels stack in reading order: settings first, then the
+   preview with its export controls. Nothing is hidden, so no control is needed
+   to switch between them. */
 @media (min-width: 768px) {
-  .tab-strip {
-    display: none;
+  body {
+    padding: var(--space-5);
   }
 
   .layout {
-    grid-template-columns: minmax(320px, 460px) minmax(320px, 1fr);
+    /* The column caps come from tokens.css, where the page width is derived
+       from them. The preview column stays capped near the width of the drawn
+       code, so the pair reads as one block on a wide screen instead of
+       stretching the preview panel past its own content. */
+    grid-template-columns: minmax(320px, var(--settings-column)) minmax(320px, var(--preview-column));
+    justify-content: center;
     align-items: start;
+  }
+
+  .panel {
+    padding: var(--space-5);
   }
 
   .panel-preview {
     position: sticky;
-    top: var(--space-4);
-    /* The export block pushes the panel past the height of a short desktop
-       window. Without the cap, the sticky panel hides its own controls. */
-    max-height: calc(100vh - 2 * var(--space-4));
-    overflow-y: auto;
+    top: var(--space-5);
+    /* No height cap and no inner scrollbar here. An inner scroll clipped the
+       export controls behind it, and a scroll region inside a panel is not a
+       control the page declares. The drawn code is sized from the viewport
+       height in states.css instead, which keeps the panel's content inside the
+       window. */
+  }
+
+  /* Wide footer: author line and both links share one row. */
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-6);
+  }
+
+  .footer-links {
+    flex-direction: row;
+    gap: var(--space-6);
+    margin-top: 0;
   }
 }

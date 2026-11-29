@@ -1,8 +1,10 @@
 /**
- * Dynamic field form. Builds the controls for the selected content type,
- * links each error message to the field it belongs to, and words the capacity
- * line that sits under the fields.
+ * Dynamic field form. Builds the controls for the selected content type, marks
+ * each label with its drawing, links each error message to the field it belongs
+ * to, and words the capacity line that sits under the fields.
  */
+
+import { ERROR_ICON_ID, createIcon, iconIdForField } from './icons.js';
 
 const INPUT_TYPE_BY_KIND = {
   text: 'text',
@@ -48,13 +50,21 @@ export class FormRenderer {
 
   #buildField(field, value) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'field';
+    // A switch sits beside its label rather than under it, so the label text and
+    // the box share one 44 px row.
+    wrapper.className = field.kind === 'bool' ? 'field field-check' : 'field';
 
     const label = document.createElement('label');
     const inputId = `field-${field.key}`;
     const errorId = `error-${field.key}`;
     label.htmlFor = inputId;
-    label.textContent = field.label;
+
+    // The drawing sits in front of the label text, as it does on the fixed
+    // controls in the page. It carries no name, so the text still speaks.
+    const icon = createIcon(iconIdForField(field.key));
+    if (icon) label.append(icon);
+    label.append(field.label);
+
     if (field.required) {
       const marker = document.createElement('span');
       marker.className = 'field-required';
@@ -66,13 +76,21 @@ export class FormRenderer {
     input.id = inputId;
     input.setAttribute('aria-describedby', errorId);
 
+    // The drawing is a sibling of the message span, so writing a message never
+    // removes it and an empty message leaves a clean row.
     const error = document.createElement('p');
     error.id = errorId;
     error.className = 'field-error';
     error.setAttribute('role', 'status');
     error.hidden = true;
 
-    this.errorNodes.set(field.key, { error, input });
+    const errorIcon = createIcon(ERROR_ICON_ID, 'icon error-icon');
+    if (errorIcon) error.append(errorIcon);
+
+    const message = document.createElement('span');
+    error.append(message);
+
+    this.errorNodes.set(field.key, { error, input, message });
 
     wrapper.append(label, input, error);
     return wrapper;
@@ -130,9 +148,9 @@ export class FormRenderer {
 
   /** Clear every inline error message. */
   clearErrors() {
-    for (const { error, input } of this.errorNodes.values()) {
+    for (const { error, input, message } of this.errorNodes.values()) {
       error.hidden = true;
-      error.textContent = '';
+      message.textContent = '';
       input.removeAttribute('aria-invalid');
     }
   }
@@ -145,7 +163,7 @@ export class FormRenderer {
     for (const { fieldKey, message } of errors) {
       const entry = this.errorNodes.get(fieldKey);
       if (!entry) continue;
-      entry.error.textContent = message;
+      entry.message.textContent = message;
       entry.error.hidden = false;
       entry.input.setAttribute('aria-invalid', 'true');
     }

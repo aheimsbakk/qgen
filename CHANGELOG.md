@@ -1,5 +1,118 @@
 # Changelog
 
+## [0.7.2] - 2026-11-29
+
+- **why:** `README.md` carried both the user guide and the developer reference,
+  so a reader who wanted to make a code met test commands and script notes. The
+  new documentation rule in `.opencode/RULES.md` splits the two.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** documentation, readme, contributing, rules
+
+### Added
+
+- `CONTRIBUTING.md`: repository layout, the fixture server command, unit and
+  browser test commands, the decode round-trip tool, the three scripts with
+  their arguments and exit codes, the environment variables the test tooling
+  reads, the GitHub Pages deploy steps, and the order a change works through.
+
+### Changed
+
+- `README.md`: keeps what the tool does, how to use it, how it behaves, and the
+  privacy notes, and points at `CONTRIBUTING.md` for everything else. It is 56
+  lines instead of 206. The developer text was moved, not rewritten.
+- `CODEBASE.md`: the tree, delivery boundary, component mapping, and language
+  rationale now name `CONTRIBUTING.md`.
+
+### Fixed
+
+- `CODEBASE.md`: the rationale described `text-wrap: balance` on the page
+  description. That property is not in `src/css/layout.css`; the description is a
+  plain block inside the header with no width, margin, or wrapping hint.
+
+## [0.7.1] - 2026-11-29
+
+- **why:** The agent definitions used the old OpenCode config keys, and the
+  project rules put developer instructions in `README.md`. The framework files
+  now use the current keys and separate user documentation from developer
+  documentation.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** agents, rules, opencode-config, documentation
+
+### Changed
+
+- `AGENTS.md`: the CI/CD constraint now reads "No `.github` workflows."
+- `.opencode/RULES.md`: rule 24 points script documentation at
+  `CONTRIBUTING.md` instead of `README.md`, rule 26 names what each document
+  carries, and new rule 28 keeps `README.md` user-facing and moves setup,
+  build, test, script, and contribution notes to `CONTRIBUTING.md`.
+- `opencode.json`: `autoupdate: false` becomes `update: "disable"`,
+  `snapshot: true` becomes `snapshots: true`, the unused `lsp` key is dropped,
+  and the commented MCP block uses the `servers` shape with `disabled`.
+- `.opencode/agents/facts.md`, `.opencode/agents/linux-expert.md`,
+  `.opencode/agents/reflect.md`, `.opencode/agents/vibe.md`: the `tools` map
+  and `temperature` front matter is replaced by the `permissions` list of
+  action, resource, and effect entries, with `task` renamed to `subagent` and
+  `bash` to `shell`.
+- `.opencode/agents/vibe.md`: task tracking now points at the `todo-txt` skill
+  and `todo.txt` instead of a `TodoWrite` tool.
+- `.opencode/skills/todo-txt/SKILL.md`: adds the `duehr:HHMM` deadline time,
+  requires `LC_ALL=C sort` so ordering does not depend on the machine's locale,
+  and corrects the worked example.
+- `.opencode/skills/wrap-up/SKILL.md`: the gitignore rule is shortened to name
+  documentation directories in general.
+
+## [0.7.0] - 2026-11-29
+
+- **why:** The page carried a menu, an About dialog, and styling of its own. It
+  now follows the visual language used across the author's other tools: woods
+  colours, a header with a description, a footer with the credits, and a phone
+  layout that hides nothing.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** qgen, design, palette, icons, typography, responsive
+
+### Added
+
+- `src/css/tokens.css`: woods palette (white page, tinted panels, dark green
+  action colour, brown drawings), column widths, and an 18 px type ramp — page
+  heading 1.5rem, panel heading 1.25rem, group heading 1rem.
+- `src/js/ui/icons.js`: field key to drawing id, plus the inline drawing builder
+  the dynamic form needs.
+- `src/css/decor.css`: faint panel corner drawings, inner depth, hover colour,
+  and a forced-colours fallback.
+- `src/index.html`: an SVG symbol sprite with 31 outline drawings, a header block
+  holding the title, drawing, and description, and a footer naming the author,
+  blog, and source.
+- `tests/unit/icons.test.js` and `tests/e2e/identity.test.js`: sprite and
+  catalogue drift, page identity, control names, heading steps, stacked panes.
+
+### Changed
+
+- `src/index.html`: control names shortened to `Foreground`, `Background`,
+  `Corners`, `Reuse foreground for corners`, and `Export size`; four controls
+  named by the heading above them now carry `aria-label` instead of a label.
+- `src/css/layout.css`: the two panes stack below 768 px, settings first; the
+  footer reads `Created by: Arnulf Heimsbakk` and keeps link labels on one line.
+- `src/css/states.css`: the drawn code takes `min(100%, 512px, max(200px,
+  calc(100vh - 450px)))`, so the preview panel no longer scrolls its own content
+  and hides the export controls.
+- `tests/e2e/responsive.test.js`: measures 320, 390, 767, 768, and 1440 px for
+  stacking, a missing pane switcher, and sideways scroll.
+
+### Fixed
+
+- `src/index.html`, `src/js/ui/icons.js`: every drawing reference now carries the
+  symbol view box, so the 40 px header drawing is no longer cropped in Firefox
+  and WebKit.
+- `src/css/layout.css`, `src/css/components.css`: the page no longer scrolls 4 px
+  sideways at 320 px, and a switch is drawn 26 px inside a 44 px row.
+
+### Removed
+
+- `src/js/ui/dialogs.js`, `tests/e2e/dialogs.test.js`, the menu button, and the
+  About dialog: the credits moved to the footer.
+- `src/js/ui/tabs.js`, the tab strip, and the `mobile_view` state key: a phone
+  shows both panes stacked, so nothing needs switching.
+
 ## [0.6.3] - 2026-10-08
 
 - **why:** The About credit ran onto one line, because HTML collapses the
