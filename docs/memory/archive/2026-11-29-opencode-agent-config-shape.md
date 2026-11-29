@@ -22,5 +22,5 @@ Agent files in `.opencode/agents/` carry a `permissions` list instead of the old
 Rule 28 in `.opencode/RULES.md` separates the documents: `README.md` carries
 what the product does and how to use it, `CONTRIBUTING.md` carries setup, build,
 test, script, and contribution notes. Rule 24 now points script documentation at
-`CONTRIBUTING.md`. This repository has no `CONTRIBUTING.md` yet, so its
-`README.md` still holds the development sections that rule 28 assigns elsewhere.
+`CONTRIBUTING.md`. Version 0.7.2 moved the developer sections out of `README.md`
+into `CONTRIBUTING.md`, and the two must be kept apart from now on.

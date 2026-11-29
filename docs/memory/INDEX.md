@@ -22,3 +22,4 @@
 | Phone widths stack both panes and the pane switcher is gone | decision | high | responsive, layout, tabs, state, accessibility | | archive/2026-11-29-phone-panes-stack-no-switcher.md |
 | One header block carries the heading, drawing, and description | decision | medium | layout, css, tokens, header, typography | | archive/2026-11-29-column-tokens-and-intro-measure.md |
 | OpenCode config keys and the agent permissions list | decision | medium | opencode-config, agents, permissions, rules, documentation | | archive/2026-11-29-opencode-agent-config-shape.md |
+| README.md is the user guide, CONTRIBUTING.md the developer guide | preference | high | documentation, readme, contributing, rules | | archive/2026-11-29-readme-and-contributing-are-separate.md |
