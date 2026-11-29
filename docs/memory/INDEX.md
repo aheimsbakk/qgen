@@ -9,8 +9,15 @@
 | QGen tests run on node:test with Playwright as a library | decision | high | testing, node-test, playwright, browser-matrix | | archive/2026-10-05-qgen-test-runner-node-test.md |
 | Matrix phone checks need a flag, not a name suffix | warning | medium | testing, browser-matrix, footgun | | archive/2026-10-05-matrix-phone-flag-not-name.md |
 | Whole-pixel module edges keep generated codes scannable | pattern | high | rendering, canvas, qr-code, scanning | | archive/2026-10-05-integer-module-edges-required.md |
-| Responsive breakpoint is 768 px and duplicated in two stylesheets | warning | medium | responsive, css, breakpoint, drift | | archive/2026-10-05-responsive-breakpoint-768-drift.md |
+| Responsive breakpoint is 768 px and lives in one stylesheet | warning | medium | responsive, css, breakpoint, drift | | archive/2026-10-05-responsive-breakpoint-768-drift.md |
 | Render pipeline runs one attempt at a time, no sequence guard | decision | medium | qgen, render-pipeline, ordering, synchronous | | archive/2026-10-05-render-pipeline-one-attempt.md |
 | Range slider step must match the blueprint state tree | warning | medium | qgen, range-input, html, blueprint-drift | | archive/2026-10-05-range-step-must-match-blueprint.md |
 | GitHub Pages deploy workflow replaces the no-CI rule | decision | high | ci-cd, github-pages, deployment, actions | | archive/2026-10-07-github-pages-deploy-workflow.md |
 | QGen lives at https://sanntid.org/qgen/ | fact | medium | deployment, url, github-pages, docs | | archive/2026-10-07-qgen-live-url-sanntid-org.md |
+| QGen follows the woods visual language of the author's other tools | decision | high | design, palette, light-theme, icons, volcalc | | archive/2026-11-29-qgen-woods-visual-language.md |
+| Every SVG use reference needs the symbol view box | warning | medium | icons, svg, css, firefox, webkit, footgun | | archive/2026-11-29-inline-svg-sprite-needs-view-box.md |
+| Browser tooling must come from the pinned tests/node_modules | warning | medium | testing, playwright, browser-tooling, footgun | | archive/2026-11-29-playwright-cli-browser-build-mismatch.md |
+| Control names stay short and never repeat the group heading | preference | medium | design, labels, naming, accessibility | | archive/2026-11-29-control-names-never-repeat-heading.md |
+| Type ramp hangs off an 18 px root so headings step visibly | decision | medium | typography, css, tokens, headings, accessibility | | archive/2026-11-29-type-ramp-on-an-18px-root.md |
+| Phone widths stack both panes and the pane switcher is gone | decision | high | responsive, layout, tabs, state, accessibility | | archive/2026-11-29-phone-panes-stack-no-switcher.md |
+| One header block carries the heading, drawing, and description | decision | medium | layout, css, tokens, header, typography | | archive/2026-11-29-column-tokens-and-intro-measure.md |
