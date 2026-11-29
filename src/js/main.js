@@ -19,8 +19,6 @@ import { FormRenderer } from './ui/form-renderer.js';
 import { PanelSync } from './ui/panel-sync.js';
 import { PreviewStates } from './ui/preview-states.js';
 import { Bindings } from './ui/bindings.js';
-import { Dialogs } from './ui/dialogs.js';
-import { Tabs } from './ui/tabs.js';
 import { Toasts } from './ui/toasts.js';
 
 /**
@@ -45,8 +43,6 @@ export function startApplication({ canvas: canvasOverride } = {}) {
   const toasts = new Toasts(elements.toastRegion);
   const panelSync = new PanelSync(elements);
   const previewStates = new PreviewStates(elements);
-  const dialogs = new Dialogs({ elements, store });
-  const tabs = new Tabs({ elements, store });
 
   // The form needs the bindings for field writes, and the bindings need the
   // export service, which needs the pipeline. Declaring the form first keeps
@@ -88,26 +84,21 @@ export function startApplication({ canvas: canvasOverride } = {}) {
   // Controls first, then the state listener: a control write must never reach
   // the listener before its handler is attached.
   bindings.attach();
-  dialogs.attach();
-  tabs.attach();
 
   const initialSchema = getSchema(store.getState().schema_type);
   form.render(initialSchema, store.getState().fields);
   panelSync.sync(store.getState());
-  tabs.sync();
   pipeline.renderNow();
 
   const unsubscribe = store.subscribe((state) => {
     form.render(getSchema(state.schema_type), state.fields);
     panelSync.sync(state);
-    tabs.sync();
     pipeline.scheduleRender();
   });
 
   const teardown = () => {
     unsubscribe();
     pipeline.cancel();
-    dialogs.dispose();
     toasts.dispose();
     const content = store.getState().style.overlay.content;
     if (content && typeof content.close === 'function') content.close();

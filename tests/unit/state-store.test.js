@@ -62,8 +62,12 @@ test('enum settings reject values outside the allowed set', () => {
   const store = new StateStore();
   assert.throws(() => store.setStyle('module_shape', 'circles'), ValidationError);
   assert.throws(() => store.setStyle('overlay.kind', 'sticker'), ValidationError);
-  assert.throws(() => store.setUi('mobile_view', 'both'), ValidationError);
-  assert.throws(() => store.setUi('menu_open', 'yes'), ValidationError);
+  // The pane switcher is gone: a phone shows both panes stacked, so no interface
+  // key names a visible pane.
+  assert.throws(() => store.setUi('mobile_view', 'settings'), ValidationError);
+  // The menu and About dialog carried two interface flags. They are gone with
+  // the menu bar, so a write to either name is rejected rather than stored.
+  assert.throws(() => store.setUi('menu_open', false), ValidationError);
 });
 
 test('changing the overlay kind fills the emoji example or clears content', () => {

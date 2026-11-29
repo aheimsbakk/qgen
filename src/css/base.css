@@ -1,4 +1,5 @@
-/* Reset, typography, and shared accessibility helpers. */
+/* Reset, typography, and shared accessibility helpers. Colours come from the
+   tokens in tokens.css only. */
 
 *,
 *::before,
@@ -6,8 +7,12 @@
   box-sizing: border-box;
 }
 
+/* The root size anchors every rem value in tokens.css, so the type scale reads
+   the same way it does on the author's other pages: 27 px page heading, 22.5 px
+   panel heading, 18 px group heading and control name. */
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: 18px;
 }
 
 body {
@@ -15,8 +20,8 @@ body {
   background: var(--color-page);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: var(--font-size-base);
-  line-height: 1.45;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
 }
 
 h1,
@@ -26,22 +31,20 @@ p {
   margin: 0;
 }
 
-h1 {
-  font-size: var(--font-size-title);
-}
-
 a {
   color: var(--color-accent);
+  text-underline-offset: 3px;
 }
 
-/* The hidden attribute must win over component display rules. */
+/* The hidden attribute must win over component display rules. Author display
+   rules on icons and fields would otherwise beat the user-agent default. */
 [hidden] {
   display: none !important;
 }
 
 /* Keyboard focus stays visible; pointer clicks do not leave a ring. */
 :focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-text);
   outline-offset: 2px;
 }
 
@@ -73,6 +76,8 @@ a {
   top: var(--space-3);
 }
 
+/* Digits in the capacity line and the symbol note are fixed-width, so the text
+   does not shift when the payload length changes. */
 output {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;

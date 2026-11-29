@@ -10,13 +10,11 @@ import { SCHEMAS, defaultFields } from './schema-registry.js';
 import {
   COLOR_PATHS,
   MODULE_SHAPES,
-  MOBILE_VIEWS,
   NUMBER_LIMITS,
   OVERLAY_EMOJI_EXAMPLE,
   OVERLAY_KINDS,
   PREVIEW_STATUSES,
   ValidationError,
-  assertBoolean,
   assertColor,
   assertEnum,
   clampNumber
@@ -55,9 +53,6 @@ export class StateStore {
         last_valid_payload: null
       },
       ui: {
-        mobile_view: 'settings',
-        menu_open: false,
-        about_open: false,
         preview_status: 'ready'
       }
     };
@@ -181,9 +176,7 @@ export class StateStore {
     if (!(key in this.#state.ui)) {
       throw new ValidationError(`Unknown interface setting "${key}"`);
     }
-    if (key === 'mobile_view') assertEnum(value, MOBILE_VIEWS, 'Mobile view');
     if (key === 'preview_status') assertEnum(value, PREVIEW_STATUSES, 'Preview state');
-    if (key === 'menu_open' || key === 'about_open') assertBoolean(value, key);
     if (this.#state.ui[key] === value) return;
     this.#state.ui[key] = value;
     this.notify();

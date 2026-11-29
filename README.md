@@ -9,17 +9,18 @@ Use it here: <https://sanntid.org/qgen/>. Free, no account, nothing to install.
 
 - Make codes for website links, plain text, Wi-Fi networks, contact cards,
   email messages, phone numbers, text messages, and map locations.
-- Choose the look: five module shapes, your own colours, and an emoji or your
-  own image in the centre.
+- Choose the look: five module shapes, your own foreground and background
+  colours, and an emoji or your own image in the centre.
 - Save a PNG file or copy the image at 256, 512, 1024, or 2048 pixels.
-- Use it on a phone or a computer. The layout follows the screen size.
+- Use it on a phone or a computer. On a phone the fields come first and the
+  preview with the save buttons sits below them.
 
 ## Start in three steps
 
 1. Open <https://sanntid.org/qgen/>. A working example code appears.
 2. Pick a content type and fill in the fields. The picture follows what you
    type.
-3. Pick an image size and press **Save PNG** or **Copy image**. The file is
+3. Pick the export size and press **Save PNG** or **Copy image**. The file is
    named after the content type, for example `url-qr.png`.
 
 ## How it behaves
@@ -100,12 +101,12 @@ PLAYWRIGHT_BROWSERS_PATH=/home/opencode/.cache/ms-playwright npm run e2e
 ```
 
 `npm run e2e` runs the browser scenario suite, the decode round-trip suite, the
-dialog close suite, and the responsive breakpoint suite. To run them separately:
+page identity suite, and the responsive breakpoint suite. To run them separately:
 
 ```bash
 node --test "e2e/browser.test.js"
 node --test "e2e/decode-round-trip.test.js"
-node --test "e2e/dialogs.test.js"
+node --test "e2e/identity.test.js"
 node --test "e2e/responsive.test.js"
 ```
 

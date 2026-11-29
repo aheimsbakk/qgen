@@ -1,63 +1,69 @@
-/* State-driven styles: dialog, toast variants, preview states, tab selection. */
+/* State-driven styles: the preview surface and its captions, the empty,
+   invalid, and error states, toast variants, and the print view.
+   Colour never marks a state on its own: each state here also changes text or
+   an outline shape. */
 
-.dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 25;
+.preview-canvas {
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: var(--space-4);
 }
 
-.dialog-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 0.45);
-}
-
-.dialog-panel {
-  position: relative;
-  width: min(100%, 420px);
-  padding: var(--space-5);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-dialog);
-}
-
-.dialog-title {
-  margin-bottom: var(--space-3);
-  font-size: var(--font-size-title);
-}
-
-.dialog-body {
-  margin-bottom: var(--space-3);
-  color: var(--color-text);
-}
-
-.toast-ok {
-  border-left: 4px solid var(--color-success);
-}
-
-.toast-error {
-  border-left: 4px solid var(--color-danger);
-}
-
-.preview-placeholder {
-  padding: var(--space-5);
-  border: 1px dashed var(--color-border);
+/* The generated code is black on white, so it keeps a white surface of its own
+   inside the tinted panel. The height term keeps the whole preview panel inside
+   the window: heading, code, symbol note, and export controls need about 450 px
+   beyond the drawing, so the drawing takes the rest of the window height. A short
+   window therefore draws a smaller code, down to 200 px, rather than hiding the
+   export controls behind a scroll of its own. */
+#qrCanvas {
+  width: min(100%, 512px, max(200px, calc(100vh - 450px)));
+  height: auto;
   border-radius: var(--radius-medium);
-  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  background: var(--color-page);
+}
+
+.preview-info {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+}
+
+/* A dashed outline and a drawing mark the empty state, so it does not read as
+   a broken image. */
+.preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-page);
   color: var(--color-text-muted);
   text-align: center;
 }
 
+.placeholder-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--color-border-strong);
+}
+
 .preview-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-danger);
   border-radius: var(--radius-medium);
-  background: #fdf1f1;
+  background: var(--color-danger-wash);
   color: var(--color-danger);
+}
+
+.preview-error .error-icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
 }
 
 /* The last valid code stays on screen but reads as out of date. */
@@ -68,26 +74,36 @@
 
 .field-control[aria-invalid="true"] {
   border-color: var(--color-danger);
+  background: var(--color-danger-wash);
 }
 
-/* The selected tab takes the filled look of the primary button, so the
-   choice reads as pressed rather than as an open folder tab. */
-.tab.is-active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #ffffff;
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(92vw, 420px);
 }
 
-.tab.is-active:hover {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
+.toast {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
-/* Same 768 px breakpoint as layout.css. */
-@media (max-width: 767px) {
-  .layout[data-view="preview"] .preview-canvas {
-    justify-content: center;
-  }
+.toast-ok {
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.toast-error {
+  border-left: 4px solid var(--color-danger);
+  background: var(--color-danger-wash);
 }
 
 /* Respect the user's motion preference. */
@@ -105,9 +121,9 @@
 /* Keep the layout printable when the page is printed as-is. */
 @media print {
   .app-header,
-  .tab-strip,
   .panel-settings,
   .export-block,
+  .site-footer,
   .toast-region {
     display: none;
   }

@@ -29,18 +29,6 @@ async function previewPng(page) {
   return page.evaluate(() => document.getElementById('qrCanvas').toDataURL('image/png').split(',')[1]);
 }
 
-/** Phone viewports show one panel at a time; move to the preview panel. */
-async function showPreview(session, page) {
-  if (!session.phone) return;
-
-  await page.click('#tabPreviewButton');
-  assert.equal(
-    await page.getAttribute('#mainLayout', 'data-view'),
-    'preview',
-    `${session.name} must switch to the preview panel when the preview tab is clicked`
-  );
-}
-
 /** Wait for the preview panel state itself, not the surrounding layout. */
 async function waitForPreviewState(page, hidden) {
   await page.waitForFunction(
@@ -95,7 +83,6 @@ const SCENARIOS = [
     async run(page, session) {
       await page.fill('#field-url', '');
       await page.waitForTimeout(300);
-      await showPreview(session, page);
       await waitForPreviewState(page, true);
 
       assert.equal(await page.isVisible('#qrEmptyState'), true);
@@ -203,29 +190,8 @@ const SCENARIOS = [
     }
   },
   {
-    name: 'the about dialog opens and closes',
-    async run(page) {
-      await page.click('#menuButton');
-      assert.equal(await page.isVisible('#menuDropdown'), true);
-      assert.equal(await page.getAttribute('#menuButton', 'aria-expanded'), 'true');
-
-      await page.click('#aboutMenuItem');
-      assert.equal(await page.isVisible('#menuDropdown'), false);
-      assert.equal(await page.isVisible('#aboutDialog'), true);
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'aboutCloseButton');
-
-      await page.keyboard.press('Escape');
-      assert.equal(await page.isVisible('#aboutDialog'), false);
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'menuButton');
-    }
-  },
-  {
     name: 'export saves a PNG file',
     async run(page, session) {
-      // Export controls live in the preview panel, which phone viewports hide
-      // until the Preview & Export tab is selected.
-      await showPreview(session, page);
-
       const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
       await page.click('#saveButton');
       const download = await downloadPromise;
@@ -240,8 +206,7 @@ const SCENARIOS = [
   },
   {
     name: 'copy writes the PNG to the clipboard',
-    async run(page, session) {
-      await showPreview(session, page);
+    async run(page) {
       await page.click('#copyButton');
 
       await page.waitForFunction(
@@ -253,21 +218,6 @@ const SCENARIOS = [
       );
     }
   },
-  {
-    name: 'tabs switch panels on phone viewports',
-    phoneOnly: true,
-    async run(page) {
-      assert.equal(await page.isVisible('#settings-panel'), true);
-      assert.equal(await page.isVisible('.panel-preview'), false);
-
-      await page.click('#tabPreviewButton');
-      assert.equal(await page.isVisible('#settings-panel'), false);
-      assert.equal(await page.isVisible('.panel-preview'), true);
-
-      await page.click('#tabSettingsButton');
-      assert.equal(await page.isVisible('#settings-panel'), true);
-    }
-  }
 ];
 
 test('browser matrix', async (suite) => {
@@ -280,11 +230,7 @@ test('browser matrix', async (suite) => {
   });
 
   for (const scenario of SCENARIOS) {
-    const applicable = scenario.phoneOnly
-      ? sessions.filter((session) => session.phone)
-      : sessions;
-
-    for (const session of applicable) {
+    for (const session of sessions) {
       await suite.test(`${scenario.name} — ${session.name}`, async () => {
         const { page, problems } = await openPage(server, session);
         try {

@@ -1,16 +1,23 @@
-/* Design tokens. Every colour, space, and radius used by the interface. */
+/* Design tokens. Every colour, space, and radius used by the interface.
+   Palette roles and contrast figures are specified in BLUEPRINT.md section 11.
+   One light theme: a white page, tinted panels, dark green as the action
+   colour, and brown for drawings and headings. */
 
 :root {
-  --color-page: #f4f5f7;
-  --color-surface: #ffffff;
-  --color-surface-alt: #eef0f3;
-  --color-border: #d3d7de;
-  --color-text: #16181d;
-  --color-text-muted: #5c6470;
-  --color-accent: #1b5f9e;
-  --color-accent-strong: #14487a;
-  --color-danger: #a32020;
-  --color-success: #1d6b3f;
+  --color-page: #ffffff;
+  --color-surface: #f6f4ee;
+  --color-surface-hover: #ede8de;
+  --color-border: #d6cbbb;
+  --color-border-strong: #9c8c72;
+  --color-text: #1b211a;
+  --color-text-muted: #45523e;
+  --color-accent: #2c5a38;
+  --color-accent-strong: #22472b;
+  --color-accent-wash: #e5eee2;
+  --color-drawing: #6b4828;
+  --color-danger: #98231a;
+  --color-danger-wash: #fbedea;
+  --color-panel-highlight: #fcfbf7;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -21,20 +28,34 @@
 
   --radius-small: 4px;
   --radius-medium: 8px;
-  --radius-large: 14px;
+  --radius-large: 12px;
 
   --control-height: 44px;
+  --input-height: 48px;
   --touch-target: 44px;
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-size-small: 0.8125rem;
-  --font-size-base: 0.9375rem;
-  --font-size-large: 1.125rem;
-  --font-size-title: 1.375rem;
+  /* Type scale on one 18 px root, so each heading step is a step and not a
+     nudge: page heading 1.5rem, panel heading 1.25rem, group heading and every
+     control name 1rem. Notes carry their role by colour, not by shrinking. The
+     18 px root lives in base.css, where a rem value is anchored. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-title: 1.5rem;
+  --font-size-panel: 1.25rem;
+  --font-size-group: 1rem;
+  --font-size-body: 1rem;
+  --font-size-mark: 0.94rem;
+  --line-height: 1.4;
 
-  --shadow-panel: 0 1px 3px rgb(0 0 0 / 0.08);
-  --shadow-dialog: 0 12px 32px rgb(0 0 0 / 0.22);
+  --panel-highlight: inset 0 1px 0 var(--color-panel-highlight);
+  --well-shading: inset 0 1px 2px rgb(27 33 26 / 0.06);
 
-  --transition-fast: 120ms ease-out;
-  --transition-normal: 200ms ease-out;
+  --transition-fast: 120ms ease;
+  --transition-normal: 140ms ease;
+
+  /* The two column widths the desktop grid uses, and the page width that
+     follows from them. Keeping the arithmetic here means the grid, the header,
+     the description, and the footer cannot drift to different widths. */
+  --settings-column: 460px;
+  --preview-column: 620px;
+  --page-max-width: calc(var(--settings-column) + var(--preview-column) + var(--space-4));
 }

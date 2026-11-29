@@ -46,17 +46,6 @@ const ELEMENT_IDS = {
   saveButton: 'saveButton',
   copyButton: 'copyButton',
 
-  menuButton: 'menuButton',
-  menuDropdown: 'menuDropdown',
-  aboutMenuItem: 'aboutMenuItem',
-
-  aboutDialog: 'aboutDialog',
-  aboutDialogPanel: 'aboutDialogPanel',
-  aboutBackdrop: 'aboutBackdrop',
-  aboutCloseButton: 'aboutCloseButton',
-
-  tabSettingsButton: 'tabSettingsButton',
-  tabPreviewButton: 'tabPreviewButton',
   mainLayout: 'mainLayout'
 };
 

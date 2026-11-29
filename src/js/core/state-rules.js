@@ -19,7 +19,6 @@ export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export const MODULE_SHAPES = ['square', 'rounded', 'dots', 'v_bars', 'h_bars'];
 export const OVERLAY_KINDS = ['none', 'emoji', 'image'];
-export const MOBILE_VIEWS = ['settings', 'preview'];
 export const PREVIEW_STATUSES = ['ready', 'empty', 'invalid', 'error'];
 
 // Fills the Symbol field when the user switches to the emoji kind, so the
@@ -50,13 +49,6 @@ export const COLOR_PATHS = [
 export function assertEnum(value, allowed, label) {
   if (!allowed.includes(value)) {
     throw new ValidationError(`${label} must be one of: ${allowed.join(', ')}`);
-  }
-}
-
-/** Reject a non-boolean write to a switch. */
-export function assertBoolean(value, label) {
-  if (typeof value !== 'boolean') {
-    throw new ValidationError(`${label} must be true or false`);
   }
 }
 
