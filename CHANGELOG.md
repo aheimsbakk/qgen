@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.7.1] - 2026-11-29
+
+- **why:** The agent definitions used the old OpenCode config keys, and the
+  project rules put developer instructions in `README.md`. The framework files
+  now use the current keys and separate user documentation from developer
+  documentation.
+- **model:** kompis/qwen3.8-flash-next-iq3_s
+- **tags:** agents, rules, opencode-config, documentation
+
+### Changed
+
+- `AGENTS.md`: the CI/CD constraint now reads "No `.github` workflows."
+- `.opencode/RULES.md`: rule 24 points script documentation at
+  `CONTRIBUTING.md` instead of `README.md`, rule 26 names what each document
+  carries, and new rule 28 keeps `README.md` user-facing and moves setup,
+  build, test, script, and contribution notes to `CONTRIBUTING.md`.
+- `opencode.json`: `autoupdate: false` becomes `update: "disable"`,
+  `snapshot: true` becomes `snapshots: true`, the unused `lsp` key is dropped,
+  and the commented MCP block uses the `servers` shape with `disabled`.
+- `.opencode/agents/facts.md`, `.opencode/agents/linux-expert.md`,
+  `.opencode/agents/reflect.md`, `.opencode/agents/vibe.md`: the `tools` map
+  and `temperature` front matter is replaced by the `permissions` list of
+  action, resource, and effect entries, with `task` renamed to `subagent` and
+  `bash` to `shell`.
+- `.opencode/agents/vibe.md`: task tracking now points at the `todo-txt` skill
+  and `todo.txt` instead of a `TodoWrite` tool.
+- `.opencode/skills/todo-txt/SKILL.md`: adds the `duehr:HHMM` deadline time,
+  requires `LC_ALL=C sort` so ordering does not depend on the machine's locale,
+  and corrects the worked example.
+- `.opencode/skills/wrap-up/SKILL.md`: the gitignore rule is shortened to name
+  documentation directories in general.
+
 ## [0.7.0] - 2026-11-29
 
 - **why:** The page carried a menu, an About dialog, and styling of its own. It
