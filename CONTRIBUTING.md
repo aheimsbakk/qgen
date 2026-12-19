@@ -109,13 +109,13 @@ scripts/validate-changelog.sh
 
 Exit code 0 means the changelog is valid. Any other code means a check failed.
 
-### scripts/verify_codebase_sync.sh
+### scripts/verify-codebase-sync.sh
 
 Checks that every `.github/`, `src/`, `tests/`, `scripts/`, or `docs/` path
 named in `CODEBASE.md` exists on disk. Run it after any change that moves files.
 
 ```bash
-scripts/verify_codebase_sync.sh
+scripts/verify-codebase-sync.sh
 ```
 
 Exit code 0 lists the number of verified paths. Any other code lists the missing
@@ -156,7 +156,7 @@ The workflow does not run the test suites. Run them locally before pushing.
    testing, synchronization, then wrap-up.
 2. Keep each file in one layer — input/output, business logic, or presentation.
    `BLUEPRINT.md` states the rule and `CODEBASE.md` lists the size budgets.
-3. Run the unit and browser suites and `scripts/verify_codebase_sync.sh` before
+3. Run the unit and browser suites and `scripts/verify-codebase-sync.sh` before
    you commit.
 4. Commit with Conventional Commits: `<type>(<scope>): <summary>`. Use
    `docs(sync):` for `BLUEPRINT.md` and `CODEBASE.md` updates, and they come

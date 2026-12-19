@@ -4,7 +4,7 @@ Maps the components in `BLUEPRINT.md` to physical files. This document covers
 implementation mapping only. Architectural reasoning lives in `BLUEPRINT.md`.
 
 Status: implemented. Every path listed here exists and is checked by
-`scripts/verify_codebase_sync.sh`.
+`scripts/verify-codebase-sync.sh`.
 
 ---
 
@@ -43,7 +43,7 @@ Status: implemented. Every path listed here exists and is checked by
 ├── scripts/
 │   ├── bump-version.sh                    raise the version in VERSION
 │   ├── validate-changelog.sh              check CHANGELOG.md against VERSION
-│   └── verify_codebase_sync.sh            checks every path listed here exists
+│   └── verify-codebase-sync.sh            checks every path listed here exists
 ├── src/                                   delivered application
 │   ├── index.html                         landing page, single page of the app
 │   ├── css/
@@ -225,7 +225,7 @@ lines and a split at 300 lines. Budgets in force:
 | Unit test command | `node --test "unit/**/*.test.js"`, run in `tests/` |
 | End-to-end test command | `node --test "e2e/**/*.test.js"`, run in `tests/` |
 | Decoder command line | `tests/tools/decoder/decode_png.py`, run as `uv run --project tools/decoder tools/decoder/decode_png.py <png-path>` from `tests/` |
-| Sync verification | `scripts/verify_codebase_sync.sh`, run as `scripts/verify_codebase_sync.sh` |
+| Sync verification | `scripts/verify-codebase-sync.sh`, run as `scripts/verify-codebase-sync.sh` |
 | Version bump | `scripts/bump-version.sh`, run as `scripts/bump-version.sh [patch\|minor\|major]` |
 | Changelog check | `scripts/validate-changelog.sh`, run as `scripts/validate-changelog.sh` |
 | Pages deploy | `.github/workflows/deploy-pages.yml`, triggered by push to `main` or manual run |

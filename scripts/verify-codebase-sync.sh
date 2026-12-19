@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that every project path named in CODEBASE.md exists on disk.
-# Usage: scripts/verify_codebase_sync.sh
+# Usage: scripts/verify-codebase-sync.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
