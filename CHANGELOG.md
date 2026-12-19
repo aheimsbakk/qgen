@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.7.3] - 2026-12-19
+
+- **why:** The agentic framework was updated, and the project had to comply
+  with the new rules. The sync script name and the self-contained reference
+  rule both needed changes.
+- **model:** kompis/qwen4-35b-a3b-ud-q4_k_xl
+- **tags:** rules, scripts, docs, sync
+
+### Changed
+
+- `scripts/verify_codebase_sync.sh` is renamed to `scripts/verify-codebase-sync.sh`
+  to follow the kebab-case naming rule and the framework's sync protocol.
+- `CODEBASE.md` and `CONTRIBUTING.md` name the renamed script at every mention.
+- `.opencode/RULES.md` adopts the updated framework: rule 29 bans task-local
+  shorthand, and rules 19 and 20 require a shorthand grep before completion and
+  before deleting a planning artifact.
+- `AGENTS.md` and `.opencode/agents/vibe.md` point at the renamed sync script.
+
+### Fixed
+
+- `docs/memory/`: the browser-tooling entry claimed the shared cache always
+  matched the pinned Playwright build. The cache had drifted to a Firefox build
+  the pin does not use, so engine launches failed. The entry now records the
+  repair command.
+
 ## [0.7.2] - 2026-11-29
 
 - **why:** `README.md` carried both the user guide and the developer reference,
