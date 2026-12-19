@@ -16,7 +16,7 @@
 | QGen lives at https://sanntid.org/qgen/ | fact | medium | deployment, url, github-pages, docs | | archive/2026-10-07-qgen-live-url-sanntid-org.md |
 | QGen follows the woods visual language of the author's other tools | decision | high | design, palette, light-theme, icons, volcalc | | archive/2026-11-29-qgen-woods-visual-language.md |
 | Every SVG use reference needs the symbol view box | warning | medium | icons, svg, css, firefox, webkit, footgun | | archive/2026-11-29-inline-svg-sprite-needs-view-box.md |
-| Browser tooling must come from the pinned tests/node_modules | warning | medium | testing, playwright, browser-tooling, footgun | | archive/2026-11-29-playwright-cli-browser-build-mismatch.md |
+| Pinned Playwright library is authoritative; the shared browser cache can drift | warning | medium | testing, playwright, browser-matrix, footgun | | archive/2026-12-19-pinned-playwright-cache-drift.md |
 | Control names stay short and never repeat the group heading | preference | medium | design, labels, naming, accessibility | | archive/2026-11-29-control-names-never-repeat-heading.md |
 | Type ramp hangs off an 18 px root so headings step visibly | decision | medium | typography, css, tokens, headings, accessibility | | archive/2026-11-29-type-ramp-on-an-18px-root.md |
 | Phone widths stack both panes and the pane switcher is gone | decision | high | responsive, layout, tabs, state, accessibility | | archive/2026-11-29-phone-panes-stack-no-switcher.md |
