@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.4] - 2026-12-23
+
+- **why:** The 0.3.0 pane-switch entry cited `BLUEPRINT.md` section 11 for the
+  768 px value, but section 12 states it. Section 11 never mentions the
+  breakpoint, so the citation led readers nowhere.
+- **model:** kompis/qwen4-35b-a3b-ud-q4_k_xl
+- **tags:** docs, changelog, references
+
+### Fixed
+
+- `CHANGELOG.md`: the 0.3.0 pane-switch entry now cites `BLUEPRINT.md`
+  section 12 (*Responsive contract*), the section that states the 768 px
+  value. It cited section 11 (*Visual design*), which does not mention it.
+
 ## [0.7.3] - 2026-12-19
 
 - **why:** The agentic framework was updated, and the project had to comply
