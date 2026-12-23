@@ -304,7 +304,7 @@
   pane, below the image. The mobile tab is now "Preview & Export". Control ids
   are unchanged, so `bindings.js` and `export-service.js` needed no edit.
 - `src/css/layout.css` and `src/css/states.css`: the pane switch now happens at
-  768 px, the value `BLUEPRINT.md` section 11 states. It was 720 px. Viewports
+  768 px, the value `BLUEPRINT.md` section 12 states. It was 720 px. Viewports
   between 721 and 767 px now get the single-pane layout.
 - `src/css/components.css` and `src/css/states.css`: the Settings and Preview &
   Export tabs look like buttons. Full border, full radius, and a filled accent
